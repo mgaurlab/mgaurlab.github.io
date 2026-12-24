@@ -17,7 +17,7 @@
     catch (e) { btn.textContent = 'mahendra.gbu@gmail.com'; }
   });
 
-  fetch('data/site-data.json?v=1').then(r => r.ok ? r.json() : Promise.reject()).then(({ publications, repos }) => {
+  fetch('data/site-data.json?v=2').then(r => r.ok ? r.json() : Promise.reject()).then(({ publications, repos, posts = [] }) => {
     const query = new URLSearchParams(location.search);
     if ($('pub-list')) {
       const year = $('f-year'), topic = $('f-topic'), q = $('f-q');
@@ -46,9 +46,10 @@
     }
     if ($('results')) {
       const tag = query.get('tag');
-      unique([...publications, ...repos]).forEach(t => $('tags').append(link('#' + t, 'tags.html?tag=' + encodeURIComponent(t), 'tag'), ' '));
+      unique([...posts, ...publications, ...repos]).forEach(t => $('tags').append(link('#' + t, 'tags.html?tag=' + encodeURIComponent(t), 'tag'), ' '));
       const match = i => !tag || i.tags.includes(tag);
-      const p = publications.filter(match), r = repos.filter(match);
+      const p = publications.filter(match), r = repos.filter(match), b = posts.filter(match);
+      if (b.length) $('results').append(el('h2', 'Blog posts'), ...b.map(repoCard));
       if (r.length) $('results').append(el('h2', 'Projects'), ...r.map(repoCard));
       if (p.length) { const ul = el('ul'); ul.append(...p.map(pubItem)); $('results').append(el('h2', 'Articles'), ul); }
     }

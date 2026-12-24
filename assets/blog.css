@@ -1,0 +1,13 @@
+.post-head h1{line-height:1.25;margin-bottom:.5rem}
+.tags a{display:inline-block;margin:0 .5rem .4rem 0;padding:.1rem .6rem;border:1px solid var(--ac);border-radius:999px;text-decoration:none;font-size:.9rem}
+.meta{margin:.2rem 0;opacity:.8}
+article a{overflow-wrap:anywhere}
+article p,article li{text-align:justify;hyphens:auto}
+.post-head p{text-align:left}
+article ul{list-style-type:disc}
+article ol{padding-left:1.8rem}
+article h2{border-bottom:0}
+article hr{display:none}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:.9rem;min-width:40rem}
+th,td{border:1px solid var(--ac);padding:.4rem;text-align:center;vertical-align:middle;hyphens:auto}

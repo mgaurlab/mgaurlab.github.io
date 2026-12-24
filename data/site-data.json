@@ -186,5 +186,19 @@
    "url": "https://github.com/mgaurlab/pdb2fasta",
    "description": "Fast Rust implementation of Chengxin Zhang’s pdb2fasta.py that extracts protein chain FASTA sequences from PDB ATOM records for large-scale pipelines."
   }
+ ],
+ "posts": [
+  {
+   "name": "Bottlenecks in In Silico Research in the Era of Frontier AI and Open-Source Software",
+   "url": "blog/in-silico-research-bottlenecks/",
+   "description": "23 December 2026 | 19 Min Read",
+   "tags": [
+    "bioinformatics",
+    "cheminformatics",
+    "ORCA",
+    "reproducibility",
+    "AI tooling"
+   ]
+  }
  ]
 }

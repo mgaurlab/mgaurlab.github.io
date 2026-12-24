@@ -304,12 +304,13 @@
 
   <nav aria-label="Primary navigation">
     <div class="nav-inner">
-      <a class="brand" href="#top">Mahendra Gaur</a>
+      <a class="brand" href="#top">Home</a>
       <div class="nav-links">
         <a href="#about">About</a>
         <a href="#experience">Experience</a>
         <a href="#publications">Publications</a>
         <a href="#projects">Projects</a>
+        <a href="blog/">Blog</a>
         <a href="#contact">Contact</a>
         <a href="cv.html">CV</a>
         <a href="tags.html">Tags</a>
@@ -707,6 +708,26 @@
       draw();
     })();
   </script>
-  <script src="js/app.js?v=1"></script>
+  <script>
+    // Scroll to sections without leaving #hash in the address bar
+    const cleanUrl = () => history.replaceState(null, '', location.pathname + location.search);
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const target = document.getElementById(a.getAttribute('href').slice(1));
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView();
+      cleanUrl();
+    });
+    // Visitors arriving on an old /#about link: scroll, then tidy the address
+    if (location.hash) {
+      addEventListener('load', () => {
+        document.getElementById(location.hash.slice(1))?.scrollIntoView();
+        cleanUrl();
+      });
+    }
+  </script>
+  <script src="js/app.js?v=2"></script>
 </body>
 </html>

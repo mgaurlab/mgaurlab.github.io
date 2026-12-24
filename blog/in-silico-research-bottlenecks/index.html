@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bottlenecks in In Silico Research in the Era of Frontier AI and Open-Source Software | Mahendra Gaur</title><meta name="description" content="Bottlenecks faced by early-career researchers in in silico research.">
+<link rel="canonical" href="https://mgaurlab.github.io/blog/in-silico-research-bottlenecks/">
+<link rel="stylesheet" href="/assets/page.css"><link rel="stylesheet" href="/assets/blog.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head>
+<body><main><nav aria-label="Primary navigation"><a href="/">← Home</a> <a href="/blog/">Blog</a> <a href="/cv.html">CV</a> <a href="/tags.html">Tags</a></nav>
+<article><header class="post-head"><h1>Bottlenecks in <em>In Silico</em> Research in the Era of Frontier AI and Open-Source Software</h1><p class="tags"><a href="/tags.html?tag=bioinformatics">#bioinformatics</a> <a href="/tags.html?tag=cheminformatics">#cheminformatics</a> <a href="/tags.html?tag=ORCA">#ORCA</a> <a href="/tags.html?tag=reproducibility">#reproducibility</a> <a href="/tags.html?tag=AI%20tooling">#AI tooling</a></p><p class="meta"><time datetime="2026-12-23">23 December 2026</time> | 19 Min Read</p><p class="meta">By Mahendra Gaur</p></header>
+<h2>Summary</h2>
+<p>Frontier artificial intelligence (AI) and mature open-source software have lowered the barrier to <em>executing</em> computational biology, cheminformatics, and quantum chemistry workflows, yet they have not lowered the barrier to <em>validating</em> them. Across multi-omics integration, computer-aided drug design (CADD), electronic structure calculations in ORCA, and AI-assisted coding, the primary bottlenecks facing PhD scholars, project fellows, and early-career researchers are no longer lack of tools, but silent methodological drift: benchmark leakage, uncurated inputs, unphysical poses, unconverged wavefunctions, hallucinated software dependencies, and inequitable compute and publishing costs. Mitigating these risks requires treating every computational output as a testable hypothesis, locking software environments, establishing simple baselines before deploying complex models, enforcing minimum reporting standards, and separating empirical evidence from heuristic convenience.</p>
+
+<h2>Introduction</h2>
+<p>The contemporary landscape of <em>in silico</em> research offers unprecedented accessibility. Open-source workflow managers, community-curated pipelines, deep-learning structure predictors, free-for-academic quantum chemistry suites, and frontier large language models (LLMs) allow a single doctoral scholar or project fellow to assemble multi-stage analytical pipelines in days rather than months. From the perspective of a computational biology research mentor, however, this acceleration exposes a persistent paradox: as the friction of generating numbers decreases, the risk of generating <em>plausible but invalid</em> numbers increases.</p>
+<p>This article examines four domains where early-career researchers routinely encounter bottlenecks—bioinformatics and computational biology, cheminformatics and computer-aided drug design (CADD), quantum chemistry with ORCA, and AI-assisted, local-first tooling. For each bottleneck, the discussion outlines how it appears in practice, why it compromises scientific validity, a practical mitigation strategy, and the minimum evidence required in manuscripts or thesis chapters. Throughout, peer-reviewed empirical findings and official documentation are separated from mentor-level methodological judgment, and the scope and limitations of cited studies are stated explicitly.</p>
+
+<h2>1. Bioinformatics and Computational Biology</h2>
+<h3>1.1 Multi-Omics Integration</h3>
+<p><strong>How it appears:</strong> Multi-omics studies frequently combine bulk or single-cell transcriptomics, proteomics, metabolomics, or epigenomics matrices that differ sharply in dimensionality, sparsity, noise distribution, and missingness patterns. Such data are typically high-dimensional, sparse and noisy [1]. Early-career researchers often concatenate normalized tables or apply black-box latent-factor models without accounting for batch effects, sample overlap, or modality-specific scaling.</p>
+<p><strong>Why it matters:</strong> When one modality possesses higher variance or more features, integration algorithms silently allow it to dominate the latent representation. The resulting clusters or biomarker panels reflect technical cohort structure or modality imbalance rather than shared biological regulation.</p>
+<p><strong>Practical mitigation:</strong> Inspect each omics layer independently using exploratory diagnostics before joint modeling. Standardize and batch-correct modalities separately within training splits, and compare joint integration outputs against single-omics analyses to confirm whether integration yields genuine signal gain rather than diluting strong single-layer markers.</p>
+<p><strong>Minimum evidence to report:</strong> Exact sample sizes and intersection counts across modalities, missingness percentages, normalization and batch-correction algorithms with parameters, and quantitative ablation comparing single-omics versus integrated performance.</p>
+<h3>1.2 Environment Drift and Reproducibility</h3>
+<p><strong>How it appears:</strong> Analyses run interactively across unversioned Conda environments, local laptop updates, and shared high-performance computing (HPC) modules produce subtly different results—or fail outright—six months later during peer review or thesis revision.</p>
+<p><strong>Why it matters:</strong> As documented by Sandve <em>et al.</em> (2013), computational analyses become irreproducible whenever software versions, random seeds, intermediate files, and manual steps go untracked [2]. In modern pipelines, minor updates to numerical libraries or genome annotation builds can alter differential expression rankings or variant calls.</p>
+<p><strong>Practical mitigation:</strong> Encapsulate analyses inside declarative workflow managers such as Nextflow or nf-core [3] paired with pinned container images (Singularity/Apptainer or Docker) or lockfiles. Track all analytical scripts in Git and archive exact execution commands and random seeds. Usability is part of the problem: poor documentation, installation and dependency difficulties and inconsistent error messages impede adoption of bioinformatics tools [4]. In a large re-execution study, only 879 of 22,578 Python notebooks from biomedical publications ran without error and reproduced the original results; many lacked declared dependencies or could not be re-run [5]. Note that Sandve <em>et al.</em> (2013) [2] and Ewels <em>et al.</em> (2020) [3] establish workflow principles rather than universal benchmarks across all bioinformatics subfields; their adoption still requires domain-specific configuration and storage planning.</p>
+<p><strong>Minimum evidence to report:</strong> Workflow manager and pipeline version (with release tag), container image digest or exported environment lockfile, reference genome/annotation build version, random seeds, and a persistent repository URL or DOI for analysis scripts.</p>
+<h3>1.3 Benchmark Leakage and the Absence of Simple Baselines</h3>
+<p><strong>How it appears:</strong> Machine-learning (ML) pipelines in genomics and clinical bioinformatics frequently perform scaling, imputation, feature selection, or dimensionality reduction on the full dataset prior to train–test splitting, or allow related samples (such as multiple biopsies or time points from the same patient) to span training and test sets. Simultaneously, researchers often jump directly to deep neural networks or gradient-boosted ensembles without benchmarking against regularized linear or logistic models.</p>
+<p><strong>Why it matters:</strong> In a cross-disciplinary survey of 22 review papers spanning 17 scientific fields, Kapoor and Narayanan (2023) found that data leakage affected at least 294 published ML-based studies, inflating reported accuracy and creating irreproducible claims [6]. In their case study of civil war prediction, once leakage was corrected the complex ML models did not perform substantively better than decades-old logistic regression [6]. Similarly, in gene perturbation prediction, none of the foundation or other deep learning models examined outperformed simple baselines [7]. Because Kapoor and Narayanan's survey represents a lower bound across heterogeneous fields, its exact prevalence estimate should not be extrapolated uncritically to every bioinformatics benchmark, but its taxonomy of leakage failure modes applies directly to biological data.</p>
+<p><strong>Practical mitigation:</strong> Lock an untouched held-out test set—split by biological entity (patient, cell line, or sequence cluster) rather than random row—before any preprocessing. Place imputation, scaling, and feature selection strictly inside cross-validation pipelines. Always train and report at least one simple baseline (e.g., L1/L2 logistic regression or random forest with default depth) on the exact same splits.</p>
+<p><strong>Minimum evidence to report:</strong> Explicit data-splitting strategy (entity-grouped, temporal, or scaffold-based), confirmation that all preprocessing steps were fit solely on training folds, a leakage checklist (such as model info sheets [6]), and side-by-side metrics for simple baselines versus proposed complex models with uncertainty intervals.</p>
+<h3>1.4 Biological Interpretation and Wet-Lab Validation</h3>
+<p><strong>How it appears:</strong> Over-reliance on pathway enrichment outputs (e.g., Gene Ontology or KEGG over-representation) leads scholars to construct compelling <em>post hoc</em> narratives around the top statistically significant term, even when gene sets are broad, overlapping, or driven by a handful of housekeeping genes.</p>
+<p><strong>Why it matters:</strong> <em>In silico</em> associations establish statistical correlation, not causal mechanism. Without orthogonal evidence or perturbation testing, computational hypotheses risk propagating literature bias rather than advancing biological understanding.</p>
+<p><strong>Practical mitigation:</strong> Report background gene universes explicitly, apply multiple-testing correction, and distinguish hypothesis generation from mechanistic proof. Where wet-lab experiments are outside a computational group's immediate resources, seek orthogonal validation in independent public cohorts or clearly state the experimental assays required to falsify the computational prediction.</p>
+<p><strong>Minimum evidence to report:</strong> Exact enrichment background universe, multiple-testing correction method and threshold, effect sizes alongside adjusted p-values, and an explicit limitations paragraph detailing what cannot be concluded without experimental validation.</p>
+
+<h2>2. Cheminformatics and Computer-Aided Drug Design (CADD)</h2>
+<h3>2.1 Data Curation and Chemical Space Bias</h3>
+<p><strong>How it appears:</strong> Public bioactivity databases aggregate assays measured under inconsistent protocols, units, salt forms, tautomers, and stereoisomers. Duplicate entries with contradictory IC50 or Ki labels frequently enter quantitative structure–activity relationship (QSAR) modeling untouched.</p>
+<p><strong>Why it matters:</strong> As Fourches <em>et al.</em> (2010) established in their foundational QSAR curation framework, uncurated chemical structures and duplicated experimental records degrade model predictivity and inflate apparent validation scores when duplicates straddle training and test splits [8]. Furthermore, chemical libraries used in virtual screening are heavily skewed toward historically synthesized, drug-like scaffolds, causing models to learn vendor or target-series biases rather than generalizable structure–activity relationships. (Note: Fourches <em>et al.</em> [8] address small-molecule QSAR workflows prior to the modern deep-learning era, though structural standardization rules remain foundational.)</p>
+<p><strong>Practical mitigation:</strong> Apply a reproducible curation protocol before modeling: strip salts and counterions, normalize functional groups, assign protonation states at a consistent target pH, standardize tautomers, handle stereochemistry explicitly, and deduplicate entries while auditing label variance across replicates.</p>
+<p><strong>Minimum evidence to report:</strong> Raw source database name and access date, step-by-step curation counts (entries retained and removed at each filter), protonation pH, stereochemistry/tautomer handling policy, and chemical diversity diagnostics comparing training and external test sets.</p>
+<h3>2.2 Scoring Functions, Pose Validity, and Out-of-Distribution Generalisation</h3>
+<p><strong>How it appears:</strong> Early-career researchers commonly rank hits purely by raw molecular docking scores or deep-learning affinity predictions, assuming that a lower numerical score translates to higher experimental binding potency. Generated binding poses are rarely inspected for steric clashes, distorted bond lengths, or implausible ring geometries. Affinity benchmarks can also mislead: similarity between PDBbind training data and the CASF test sets inflated several deep-learning models, whose scores fell substantially on the leakage-filtered PDBbind CleanSplit [9].</p>
+<p><strong>Why it matters:</strong> In an empirical evaluation using the PoseBusters benchmark suite, Buttenschoen <em>et al.</em> (2024) demonstrated that several contemporary AI-based docking methods produced physically invalid poses containing steric clashes or unnatural geometries and struggled to generalize to novel protein sequences outside their training distribution, whereas classical docking tools frequently retained superior physical validity [10]. Because PoseBusters evaluated specific model versions on a curated Crystal-structure benchmark published in 2024 [10], newer architectures may improve specific failure modes; nevertheless, checking physical plausibility and out-of-distribution (OOD) generalization remains non-negotiable. Co-folding methods likewise struggle to generalise beyond ligand poses resembling their training data [11]. Validation should extend beyond self-docking to cross-docking, decoys and known inactives [12].</p>
+<p><strong>Practical mitigation:</strong> Treat docking scores as coarse enrichment filters rather than potency rankings. Screen generated poses programmatically using geometric and steric validity checks (such as PoseBusters) alongside visual inspection of key binding-site interactions. Evaluate predictive models under scaffold splits or sequence-similarity-based splits to measure true OOD generalization rather than random-split interpolation.</p>
+<p><strong>Minimum evidence to report:</strong> Receptor preparation details (resolution, protonation, missing loops, cofactors), docking software version and search parameters, pass rates for physical pose-validity checks, and OOD evaluation metrics reported separately from in-distribution splits.</p>
+<h3>2.3 Replicas and Sampling in Docking and Molecular Dynamics (MD)</h3>
+<p><strong>How it appears:</strong> Manuscripts routinely report a single docking run per ligand or a single short (e.g., 50–100 ns) molecular dynamics (MD) trajectory as definitive proof of stable binding, drawing conclusions from raw RMSD plots without convergence assessment or uncertainty quantification.</p>
+<p><strong>Why it matters:</strong> Stochastic search algorithms in docking and chaotic phase-space sampling in MD exhibit run-to-run variability. As outlined by Braun <em>et al.</em> (2019) in their best-practices guide for molecular simulations, a single short trajectory cannot establish equilibrium sampling, statistical uncertainty, or rare conformational transitions [13]. (This living-journal guide addresses general classical simulation foundations rather than specific force-field benchmarks or enhanced-sampling protocols [13].) In a study of two model systems, conclusions from single simulations were often not reproducible, and the authors suggested at least five to ten replicas as a rule of thumb, the number depending on the question [14]. In a theophylline aptamer benchmark, a non-binder (caffeine) remained docked throughout 40 ns, so persistence of a pose did not validate it [15].</p>
+<p><strong>Practical mitigation:</strong> Execute multiple independent docking runs under distinct random seeds to verify pose reproducibility. For MD, run independent replicas with different initial velocities (preferably five or more [14], justified by the observable and its uncertainty), monitor convergence of relevant observables (not merely backbone RMSD), discard clearly identified equilibration periods, and report block-averaged statistics with uncertainty estimates across replicas.</p>
+<p><strong>Minimum evidence to report:</strong> Force field and water model versions, simulation box dimensions, ion concentration, thermostat/barostat settings, time step, total length and number of independent replicas, equilibration criteria, and replica-level spread or confidence intervals for reported observables.</p>
+
+<h2>3. Quantum Chemistry with ORCA</h2>
+<p>Quantum chemistry calculations using ORCA—including the modernized ORCA 5.0 and 6.0/6.1 frameworks described by Neese [16, 17]—provide rigorous electronic-structure insights, yet they demand strict numerical hygiene.</p>
+<h3>3.1 Functional, Basis Set, Grids, and Solvation Choices</h3>
+<p><strong>How it appears:</strong> Scholars frequently copy input lines from older tutorials or unrelated papers—mixing legacy functionals without dispersion corrections, pairing inadequate double-zeta basis sets with diffuse-sensitive anions, leaving integration grids unspecified across version updates, or omitting solvation models for polar reaction mechanisms.</p>
+<p><strong>Why it matters:</strong> Electronic energies and geometries depend directly on the balance between exchange–correlation functional, basis-set completeness, integration grid accuracy, and implicit/explicit solvation. Defaults and algorithms can differ between ORCA releases [16, 17], so relative energies (ΔE, ΔG‡) should be compared only between calculations run with the same version and settings.</p>
+<p><strong>Practical mitigation:</strong> Consult the official ORCA manual for the exact version installed [17]. Follow task-specific best-practice protocols [18]. Include a dispersion correction (e.g., D3BJ or D4) where the chosen method does not already contain one (composite methods such as r2SCAN-3c and functionals such as ωB97X-D3 already do, and it must not be added twice), match basis sets to the chemical task (e.g., triple-zeta with diffuse functions for anions or non-covalent interactions), verify default grid settings (<code>DEFGRID2</code> / <code>DEFGRID3</code>), and apply appropriate continuum solvation (e.g., CPCM or SMD) consistent with experimental conditions. Diffuse functions can introduce linear dependencies and SCF difficulties [19]. In generating the OMol25 dataset, DEFGRID3 gave the best balance of cost and energy–force consistency [20]; this is a finding for that protocol, not a universal requirement.</p>
+<p><strong>Minimum evidence to report:</strong> Exact ORCA version number, complete level-of-theory string (functional, dispersion correction, basis set, auxiliary basis sets/RI approximations, grid keyword, solvation model and dielectric/solvent keyword), and representative input headers in supplementary material.</p>
+<h3>3.2 SCF Convergence, Geometry Convergence, Frequencies, and Wavefunction Stability</h3>
+<p><strong>How it appears:</strong> A calculation terminates without crashing, and the researcher extracts the final printed energy without checking whether the self-consistent field (SCF) converged tightly, whether the geometry optimization reached a true minimum, or whether an open-shell/transition-metal wavefunction suffers from spin contamination or internal instability.</p>
+<p><strong>Why it matters:</strong> Extracting energies from unconverged steps or unverified stationary points produces meaningless thermochemistry. An intended ground-state minimum containing an imaginary vibrational frequency represents a saddle point rather than a local minimum, while an unstable wavefunction can qualitatively misassign spin states or reaction barriers.</p>
+<p><strong>Practical mitigation:</strong> Confirm explicit convergence flags for both SCF and geometry optimization in every output file. When the SCF fails, inspect the structure, charge and multiplicity first, then try initial orbitals from a smaller basis set or simpler method [21]. Run analytical or numerical frequency calculations at the same level of theory as optimization to verify zero imaginary frequencies for minima and exactly one imaginary frequency corresponding to the reaction coordinate for transition states. For open-shell or strongly correlated systems, perform wavefunction stability analysis (<code>%scf STABPerform true end</code>).</p>
+<p><strong>Minimum evidence to report:</strong> Confirmation of tight SCF/geometry convergence, number of imaginary frequencies (and value of the lowest imaginary mode for transition states), expectation value ⟨S²⟩ for unrestricted calculations, and confirmation of stability analysis where applicable.</p>
+<h3>3.3 Cost Scaling and QM-to-Ensemble Reasoning</h3>
+<p><strong>How it appears:</strong> High-level wave-function methods (e.g., DLPNO-CCSD(T)) or large hybrid DFT calculations are run on a single static gas-phase conformer while claiming to explain solution-phase reactivity or enzyme catalysis.</p>
+<p><strong>Why it matters:</strong> Because quantum chemistry scales steeply with basis-set size and system size, computational budgets often force researchers to neglect conformational flexibility and solvent dynamics. A high-level electronic energy on an unrepresentative conformer can be less informative than a balanced, lower-level Boltzmann-weighted ensemble.</p>
+<p><strong>Practical mitigation:</strong> Use a tiered workflow: perform conformational searching using fast semi-empirical methods (such as GFN2-xTB), optimize low-energy conformers with cost-effective DFT, refine single-point energies at a higher level of theory, and apply Boltzmann weighting where multiple conformers remain thermally accessible.</p>
+<p><strong>Minimum evidence to report:</strong> Conformational search method and energy cutoff window, number of conformers carried forward to DFT optimization, Boltzmann weighting equation and temperature (T), and approximate wall-clock time or core-hour scaling notes.</p>
+
+<h2>4. AI-Assisted and Local-First Tooling</h2>
+<h3>4.1 Hallucinated Code, Packages, and Citations</h3>
+<p><strong>How it appears:</strong> Frontier LLMs generate syntactically fluent Python or R scripts that reference nonexistent library flags, invent nonexistent software packages, or output fabricated bibliographic references with plausible authors, journals, and DOIs.</p>
+<p><strong>Why it matters:</strong> Two distinct risks arise. First, Spracklen <em>et al.</em> analysed 576,000 generated code samples from 16 models and found average package hallucination rates of at least 5.2% for commercial and 21.7% for open-source models, a supply-chain risk if attackers register the invented names [22]. A 2026 single-author preprint testing five newer models reports lower rates (3.63–5.02% of package mentions in version 4), with 104 names invented by all five and one hallucinated name registered with malware after the runs [23]. Second, in literature reviews generated by ChatGPT, 55% of GPT-3.5 and 18% of GPT-4 citations were fabricated [24]. Code itself also fails: in the 2024 BioCoder benchmark, the best models then tested scored slightly under 60% on bioinformatics programming tasks [25]. These figures depend on model version and protocol.</p>
+<p><strong>Practical mitigation:</strong> Never <code>pip install</code> or <code>install.packages()</code> a library solely on an LLM's suggestion; verify existence, maintainer history, and official documentation directly on PyPI, CRAN, Bioconductor, or Conda. Never copy LLM-generated citations into a manuscript without resolving the DOI/PMID and opening the primary source.</p>
+<p><strong>Minimum evidence to report:</strong> Disclosure of any generative AI assistance used for coding or drafting, pinned package versions verified against official registries, and DOI/URL-verified references that the author has personally inspected.</p>
+<h3>4.2 Silent Errors</h3>
+<p><strong>How it appears:</strong> Scripts execute to completion with exit code <code>0</code>, yet produce incorrect scientific results due to index misalignment, unintended broadcasting in NumPy/Pandas, mismatched gene IDs, dropped missing values, or wrong unit conversions (e.g., kcal/mol versus kJ/mol).</p>
+<p><strong>Why it matters:</strong> Unlike syntax errors, silent errors do not halt execution. When AI coding assistants produce concise one-liners or vectorized pipelines, early-career researchers often accept the output without writing unit tests or sanity-checking intermediate shapes and summary distributions. A 2026 preprint comparing coding agents on a single CUT&amp;Tag pipeline task concluded that expert review remains necessary [26].</p>
+<p><strong>Practical mitigation:</strong> Write small assertions checking array shapes, ID uniqueness, physical bounds, and unit consistency at pipeline boundaries. Validate any AI-assisted analysis function on a minimal synthetic dataset where the analytical answer is known by hand.</p>
+<p><strong>Minimum evidence to report:</strong> Unit-test or sanity-check descriptions for custom analytical scripts, explicit unit labels on all tables and figures, and intermediate row/sample counts across transformation steps.</p>
+<h3>4.3 VRAM, HPC Limits, Funding, and Article Processing Charges (APCs)</h3>
+<p><strong>How it appears:</strong> Doctoral scholars and fellows at less-resourced institutions attempt to fine-tune foundation models, run large-scale MD ensembles, or deploy ORCA calculations on consumer-grade GPUs (limited by VRAM) or shared HPC queues with strict wall-time caps. Upon completion, they encounter Article Processing Charges (APCs) that exceed departmental budgets.</p>
+<p><strong>Why it matters:</strong> Infrastructural inequality shapes which research questions early-career scholars can ask and where they can publish. As Spitale, Germani, and Biller-Andorno (2026) argue in a conceptual analysis of Open Access publishing, uneven institutional control over APC funding creates structural inequities and vulnerability to authorship leverage—a dynamic they term <em>value extraction</em>—particularly affecting early-career researchers and scholars at less-resourced institutions [27]. Because that study is a normative and conceptual analysis rather than a global bibliometric audit [27], its prevalence across specific subfields requires further empirical study, yet the financial pressure on early-career computational groups is immediately recognizable. In India, scholars also report inadequate fellowships, delayed payments and insufficient research funds [28].</p>
+<p><strong>Practical mitigation:</strong> Adopt a local-first, resource-aware design: prototype on representative subsets locally before requesting HPC allocations, leverage quantized/lightweight models and classical baselines when VRAM is constrained, and utilize institutional or national open-compute initiatives. For dissemination, prioritize diamond open-access journals (no APCs), institutional transformative agreements, or accepted-manuscript green open-access repositories and preprint servers.</p>
+<p><strong>Minimum evidence to report:</strong> Hardware specifications (CPU cores, RAM, GPU model/VRAM) and approximate runtime/compute cost for reproducibility, plus transparent funding and open-access compliance statements.</p>
+
+<h2>5. Bottleneck–Mitigation Matrix</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Domain</th>
+<th style="text-align: left;">Bottleneck</th>
+<th style="text-align: left;">Core Risk</th>
+<th style="text-align: left;">Practical Mitigation</th>
+<th style="text-align: left;">Minimum Evidence to Report</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Bioinformatics</td>
+<td style="text-align: left;">Multi-omics integration</td>
+<td style="text-align: left;">Modality/batch dominance</td>
+<td style="text-align: left;">Separate diagnostics &amp; batch correction inside splits</td>
+<td style="text-align: left;">Sample overlap, missingness, single- vs multi-omics ablation</td>
+</tr>
+<tr>
+<td style="text-align: left;">Bioinformatics</td>
+<td style="text-align: left;">Environment drift</td>
+<td style="text-align: left;">Irreproducible results</td>
+<td style="text-align: left;">Workflow managers (Nextflow/nf-core) + containers</td>
+<td style="text-align: left;">Version tags, container digest/lockfile, seeds, repo DOI</td>
+</tr>
+<tr>
+<td style="text-align: left;">Bioinformatics</td>
+<td style="text-align: left;">Leakage &amp; no baselines</td>
+<td style="text-align: left;">Overoptimistic ML claims</td>
+<td style="text-align: left;">Entity-grouped splits + in-loop preprocessing + linear baseline</td>
+<td style="text-align: left;">Split strategy, leakage checklist, baseline metrics</td>
+</tr>
+<tr>
+<td style="text-align: left;">Bioinformatics</td>
+<td style="text-align: left;">Enrichment over-interpretation</td>
+<td style="text-align: left;"><em>Post hoc</em> narrative bias</td>
+<td style="text-align: left;">Fixed background universe + multiple-testing correction</td>
+<td style="text-align: left;">Background set, adjusted p-values, effect sizes, limits</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cheminformatics</td>
+<td style="text-align: left;">Uncurated bioactivity data</td>
+<td style="text-align: left;">Duplicate/label leakage</td>
+<td style="text-align: left;">Standardize structures, tautomers, pH, deduplicate</td>
+<td style="text-align: left;">Database date, filter counts, pH, diversity diagnostics</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cheminformatics</td>
+<td style="text-align: left;">Scoring &amp; pose validity</td>
+<td style="text-align: left;">Unphysical docked poses</td>
+<td style="text-align: left;">Programmatic checks (e.g., PoseBusters) + OOD splits</td>
+<td style="text-align: left;">Preparation protocol, pose pass rate, OOD metrics</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cheminformatics</td>
+<td style="text-align: left;">Single-run docking/MD</td>
+<td style="text-align: left;">Unconverged sampling</td>
+<td style="text-align: left;">Seeded docking replicates + preferably ≥ 5 MD replicas</td>
+<td style="text-align: left;">Force field, replica count, length, uncertainty estimates</td>
+</tr>
+<tr>
+<td style="text-align: left;">ORCA (QM)</td>
+<td style="text-align: left;">Functional/basis/grid mismatch</td>
+<td style="text-align: left;">Systematic ΔE errors</td>
+<td style="text-align: left;">Match level of theory &amp; version defaults; add dispersion only if not built in</td>
+<td style="text-align: left;">Exact ORCA version, full keywords, input headers</td>
+</tr>
+<tr>
+<td style="text-align: left;">ORCA (QM)</td>
+<td style="text-align: left;">Unconverged SCF/freq/stab</td>
+<td style="text-align: left;">Invalid stationary points</td>
+<td style="text-align: left;">Verify convergence, frequencies, ⟨S²⟩, stability</td>
+<td style="text-align: left;">Convergence flags, imaginary mode count, ⟨S²⟩</td>
+</tr>
+<tr>
+<td style="text-align: left;">ORCA (QM)</td>
+<td style="text-align: left;">Single-conformer QM</td>
+<td style="text-align: left;">Missed ensemble effects</td>
+<td style="text-align: left;">Tiered xTB → DFT → high-level + Boltzmann weighting</td>
+<td style="text-align: left;">Conformer count, energy window, T, wall time</td>
+</tr>
+<tr>
+<td style="text-align: left;">AI / Local-first</td>
+<td style="text-align: left;">Hallucinated pkgs/citations</td>
+<td style="text-align: left;">Security &amp; integrity failure</td>
+<td style="text-align: left;">Registry verification + DOI/PMID lookup before citing</td>
+<td style="text-align: left;">AI disclosure, verified package versions &amp; DOIs</td>
+</tr>
+<tr>
+<td style="text-align: left;">AI / Local-first</td>
+<td style="text-align: left;">Silent code errors</td>
+<td style="text-align: left;">Corrupt outputs with exit <code>0</code></td>
+<td style="text-align: left;">Boundary assertions + synthetic ground-truth tests</td>
+<td style="text-align: left;">Unit tests, shape/unit checks, intermediate counts</td>
+</tr>
+<tr>
+<td style="text-align: left;">Infrastructure</td>
+<td style="text-align: left;">VRAM, HPC &amp; APC limits</td>
+<td style="text-align: left;">Compute/publishing exclusion</td>
+<td style="text-align: left;">Prototype small; use diamond OA / green OA / preprints</td>
+<td style="text-align: left;">Hardware specs, runtime, funding/OA compliance note</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2>6. Checklists</h2>
+<h3>6.1 Checklist for PhD Scholars, Project Fellows, and Early-Career Researchers</h3>
+<ul>
+<li><strong>Lock your environment:</strong> Export a lockfile or container image digest before running production analyses.</li>
+<li><strong>Split before touching features:</strong> Confirm that scaling, imputation, and feature selection fit strictly on training folds.</li>
+<li><strong>Run a simple baseline first:</strong> Record performance of a linear or simple statistical model before tuning complex architectures.</li>
+<li><strong>Inspect physical validity:</strong> Run automated pose-validity checks in CADD and verify zero/one imaginary frequencies in ORCA.</li>
+<li><strong>Replicate stochastic runs:</strong> Use multiple random seeds in docking and multiple independent replicas in MD.</li>
+<li><strong>Verify AI suggestions deterministically:</strong> Check every AI-suggested package on its official registry and open every cited DOI/PMID.</li>
+<li><strong>Add sanity checks to scripts:</strong> Assert array shapes, unique identifiers, missing-value counts, and physical units.</li>
+</ul>
+<h3>6.2 Checklist for Research Mentors and Principal Investigators</h3>
+<ul>
+<li><strong>Audit methodology before aesthetics:</strong> Review data-splitting diagrams, baselines, and convergence logs before refining figures.</li>
+<li><strong>Mandate minimum reporting checklists:</strong> Require repository links, software versions, and raw output logs at internal milestone reviews.</li>
+<li><strong>Separate evidence from narrative:</strong> Explicitly ask mentees which claims are directly supported by simulation versus requiring wet-lab proof.</li>
+<li><strong>Protect against infrastructural pressure:</strong> Encourage compute-efficient baselines and avoid penalizing scholars for lacking paid-APC funding.</li>
+<li><strong>Model citation and tool hygiene:</strong> Verify references and code provenance jointly during manuscript sign-off, rather than delegating checks solely to junior authors.</li>
+</ul>
+
+<h2>Conclusion</h2>
+<p>The proliferation of frontier AI and open-source computational software has transformed the speed of <em>in silico</em> discovery, yet scientific rigor remains governed by foundational discipline. Whether integrating multi-omics cohorts, screening chemical libraries, computing electronic barriers in ORCA, or accelerating scripting with language models, early-career researchers succeed not by adopting the most complex tool available, but by enforcing verifiable, reproducible, and physically grounded standards at every step of the workflow. By making these bottlenecks explicit—and pairing them with pragmatic mitigations and transparent reporting—both scholars and mentors can ensure that faster computation translates into more reliable science.</p>
+
+<h2>References</h2>
+<ol>
+<li>Challenges and advances in bioinformatics and computational biology. <em>Current Issues in Molecular Biology</em>, 48(2), 185 (2026). <a href="https://www.mdpi.com/1467-3045/48/2/185">https://www.mdpi.com/1467-3045/48/2/185</a></li>
+<li>Sandve, G. K., Nekrutenko, A., Taylor, J., &amp; Hovig, E. (2013). Ten simple rules for reproducible computational research. <em>PLoS Computational Biology</em>, 9(10), e1003285. <a href="https://doi.org/10.1371/journal.pcbi.1003285">https://doi.org/10.1371/journal.pcbi.1003285</a></li>
+<li>Ewels, P. A., Peltzer, A., Fillinger, S., Patel, H., Alneberg, J., Wilm, A., Garcia, M. U., Di Tommaso, P., &amp; Nahnsen, S. (2020). The nf-core framework for community-curated bioinformatics pipelines. <em>Nature Biotechnology</em>, 38(3), 276–278. <a href="https://doi.org/10.1038/s41587-020-0439-x">https://doi.org/10.1038/s41587-020-0439-x</a></li>
+<li>Patel, H. V., Jarvik, G. P., Hall, T., Veenstra, D., Xie, S. J., &amp; Crosslin, D. (2026). Using user-centered design to better understand challenges faced during genetic analyses by novice genomic researchers. <em>Frontiers in Bioinformatics</em>. <a href="https://doi.org/10.3389/fbinf.2026.1849524">https://doi.org/10.3389/fbinf.2026.1849524</a></li>
+<li>Samuel, S., &amp; Mietchen, D. (2024). Computational reproducibility of Jupyter notebooks from biomedical publications. <em>GigaScience</em>, 13, giad113. <a href="https://doi.org/10.1093/gigascience/giad113">https://doi.org/10.1093/gigascience/giad113</a></li>
+<li>Kapoor, S., &amp; Narayanan, A. (2023). Leakage and the reproducibility crisis in machine-learning-based science. <em>Patterns</em>, 4(9), 100804. <a href="https://doi.org/10.1016/j.patter.2023.100804">https://doi.org/10.1016/j.patter.2023.100804</a></li>
+<li>Ahlmann-Eltze, C., Huber, W., &amp; Anders, S. (2025). Deep-learning-based gene perturbation effect prediction does not yet outperform simple linear baselines. <em>Nature Methods</em>, 22, 1657–1661. <a href="https://doi.org/10.1038/s41592-025-02772-6">https://doi.org/10.1038/s41592-025-02772-6</a></li>
+<li>Fourches, D., Muratov, E., &amp; Tropsha, A. (2010). Trust, but verify: On the importance of chemical structure curation in cheminformatics and QSAR modeling research. <em>Journal of Chemical Information and Modeling</em>, 50(7), 1189–1204. <a href="https://doi.org/10.1021/ci100176x">https://doi.org/10.1021/ci100176x</a></li>
+<li>Graber, D., <em>et al.</em> (2025). Resolving data bias improves generalization in binding affinity prediction. <em>Nature Machine Intelligence</em>. <a href="https://doi.org/10.1038/s42256-025-01124-5">https://doi.org/10.1038/s42256-025-01124-5</a></li>
+<li>Buttenschoen, M., Morris, G. M., &amp; Deane, C. M. (2024). PoseBusters: AI-based docking methods fail to generate physically valid poses or generalise to novel sequences. <em>Chemical Science</em>, 15(9), 3130–3139. <a href="https://doi.org/10.1039/d3sc04185a">https://doi.org/10.1039/d3sc04185a</a></li>
+<li>Škrinjar, P., Eberhardt, J., Studer, G., Tauriello, G., Schwede, T., &amp; Durairaj, J. (2026). Evaluating generalization in protein–ligand cofolding methods. <em>Nature Structural &amp; Molecular Biology</em>. <a href="https://doi.org/10.1038/s41594-026-01797-5">https://doi.org/10.1038/s41594-026-01797-5</a></li>
+<li>Kittelson, K. S., <em>et al.</em> (2026). Reproducibility, validation, and failure modes across classical and AI-driven molecular docking. <em>Journal of Computer-Aided Molecular Design</em>, 40, 137. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13226364/">https://pmc.ncbi.nlm.nih.gov/articles/PMC13226364/</a></li>
+<li>Braun, E., Gilmer, J., Mayes, H. B., Mobley, D. L., Monroe, J. I., Prasad, S., &amp; Zuckerman, D. M. (2019). Best practices for foundations in molecular simulations [Article v1.0]. <em>Living Journal of Computational Molecular Science</em>, 1(1), 5957. <a href="https://doi.org/10.33011/livecoms.1.1.5957">https://doi.org/10.33011/livecoms.1.1.5957</a></li>
+<li>Knapp, B., Ospina, L., &amp; Deane, C. M. (2018). Avoiding false positive conclusions in molecular simulation: The importance of replicas. <em>Journal of Chemical Theory and Computation</em>, 14(12), 6127–6138. <a href="https://doi.org/10.1021/acs.jctc.8b00391">https://doi.org/10.1021/acs.jctc.8b00391</a></li>
+<li>Xie, Y., &amp; Liu, J. (2026). Reconsidering molecular docking practices in aptamer research. <em>ChemBioChem</em>, 27(14), e70481. <a href="https://doi.org/10.1002/cbic.70481">https://doi.org/10.1002/cbic.70481</a></li>
+<li>Neese, F. (2022). Software update: The ORCA program system—Version 5.0. <em>WIREs Computational Molecular Science</em>, 12(5), e1606. <a href="https://doi.org/10.1002/wcms.1606">https://doi.org/10.1002/wcms.1606</a></li>
+<li>Neese, F. (2025). Software update: The ORCA program system—Version 6.0. <em>WIREs Computational Molecular Science</em>, 15, e70019.</li>
+<li>Bursch, M., Mewes, J.-M., Hansen, A., &amp; Grimme, S. (2022). Best-practice DFT protocols for basic molecular computational chemistry. <em>Angewandte Chemie International Edition</em>, 61, e202205735. <a href="https://doi.org/10.1002/anie.202205735">https://doi.org/10.1002/anie.202205735</a></li>
+<li>ORCA Input Library. ORCA common errors and problems. <a href="https://sites.google.com/site/orcainputlibrary/orca-common-errors-and-problems">https://sites.google.com/site/orcainputlibrary/orca-common-errors-and-problems</a></li>
+<li>Levine, D. S., <em>et al.</em> (2025). The Open Molecules 2025 (OMol25) dataset, evaluations, and models. <strong>[Preprint]</strong> <em>arXiv</em>:2505.08762. <a href="https://arxiv.org/abs/2505.08762">https://arxiv.org/abs/2505.08762</a></li>
+<li>FACCTs. ORCA 6.0 Manual: Some tips and tricks. <a href="https://www.faccts.de/docs/orca/6.0/manual/contents/tipps.html">https://www.faccts.de/docs/orca/6.0/manual/contents/tipps.html</a></li>
+<li>Spracklen, J., <em>et al.</em> (2025). We have a package for you! A comprehensive analysis of package hallucinations by code generating LLMs. <em>34th USENIX Security Symposium</em>. <a href="https://www.usenix.org/conference/usenixsecurity25/presentation/spracklen">https://www.usenix.org/conference/usenixsecurity25/presentation/spracklen</a></li>
+<li>Churilov, A. (2026). The range shrinks, the threat remains: Re-evaluating LLM package hallucinations on the 2026 frontier-model cohort. <strong>[Preprint]</strong> <em>arXiv</em>:2605.17062v4. <a href="https://arxiv.org/abs/2605.17062">https://arxiv.org/abs/2605.17062</a></li>
+<li>Walters, W. H., &amp; Wilder, E. I. (2023). Fabrication and errors in the bibliographic citations generated by ChatGPT. <em>Scientific Reports</em>, 13, 14045. <a href="https://doi.org/10.1038/s41598-023-41032-5">https://doi.org/10.1038/s41598-023-41032-5</a></li>
+<li>Tang, X., <em>et al.</em> (2024). BioCoder: A benchmark for bioinformatics code generation with large language models. <em>Bioinformatics</em>, 40(Suppl. 1), i266–i276. <a href="https://academic.oup.com/bioinformatics/article/40/Supplement_1/i266/7700865">https://academic.oup.com/bioinformatics/article/40/Supplement_1/i266/7700865</a></li>
+<li>Munn, P. R., &amp; Grenier, J. K. (2026). From prompt to pipeline: A comparative evaluation of large language model coding agents for reproducible bioinformatics pipeline construction. <strong>[Preprint]</strong> <em>bioRxiv</em>. <a href="https://doi.org/10.64898/2026.09.11.751004">https://doi.org/10.64898/2026.09.11.751004</a></li>
+<li>Spitale, G., Germani, F., &amp; Biller-Andorno, N. (2026). The phenomenon of 'value extraction' in Open Access. <em>Accountability in Research</em>, 33(7), 2661668. <a href="https://doi.org/10.1080/08989621.2026.2661668">https://doi.org/10.1080/08989621.2026.2661668</a></li>
+<li>ThePrint (2026). Report on inadequate PhD funding in India (descriptive title). <a href="https://theprint.in/india/education/underfunded-overburdened-indias-researchers-are-paying-the-price-for-inadequate-phd-funding/3116893/">https://theprint.in/india/education/underfunded-overburdened-indias-researchers-are-paying-the-price-for-inadequate-phd-funding/3116893/</a></li>
+</ol></article>
+</main></body></html>
