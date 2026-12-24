@@ -660,16 +660,14 @@
 
     // Subtle molecular network canvas in hero
     (() => {
-      const hero = document.getElementById('top');
-      if (!hero) return;
       const c = document.createElement('canvas');
       const x = c.getContext('2d');
-      c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.28;pointer-events:none';
-      hero.prepend(c);
+      c.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:-1;opacity:.18;pointer-events:none';
+      document.body.prepend(c);
       let pts = [];
       function size() {
-        c.width = hero.clientWidth;
-        c.height = hero.clientHeight;
+        c.width = c.clientWidth;
+        c.height = c.clientHeight;
         pts = Array.from({ length: Math.min(65, Math.floor(c.width / 15)) }, () => ({
           x: Math.random() * c.width,
           y: Math.random() * c.height,
