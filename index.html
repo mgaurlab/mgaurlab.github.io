@@ -25,26 +25,26 @@
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --bg: #0e1a2b;
-        --fg: #e8eef5;
-        --mu: #a9b8cc;
-        --ac: #5fc4c0;
-        --al: #24364f;
-        --card: #14233a;
-        --nav-bg: rgba(14, 26, 43, 0.92);
-        --shadow: 0 8px 26px rgba(0, 0, 0, 0.32);
+        --bg: #23153c;
+        --fg: #f6f2fb;
+        --mu: #bdb2cf;
+        --ac: #ff3f81;
+        --al: #49375e;
+        --card: #2c1f42;
+        --nav-bg: rgba(35, 21, 60, 0.92);
+        --shadow: 0 8px 26px rgba(0, 0, 0, 0.3);
         color-scheme: dark;
       }
     }
     :root[data-theme="dark"] {
-      --bg: #0e1a2b;
-      --fg: #e8eef5;
-      --mu: #a9b8cc;
-      --ac: #5fc4c0;
-      --al: #24364f;
-      --card: #14233a;
-      --nav-bg: rgba(14, 26, 43, 0.92);
-      --shadow: 0 8px 26px rgba(0, 0, 0, 0.32);
+      --bg: #23153c;
+      --fg: #f6f2fb;
+      --mu: #bdb2cf;
+      --ac: #ff3f81;
+      --al: #49375e;
+      --card: #2c1f42;
+      --nav-bg: rgba(35, 21, 60, 0.92);
+      --shadow: 0 8px 26px rgba(0, 0, 0, 0.3);
       color-scheme: dark;
     }
 
@@ -58,6 +58,14 @@
       overflow-x: hidden;
       transition: background 0.2s ease, color 0.2s ease;
     }
+    #vanta-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: var(--bg);
+      pointer-events: none;
+    }
+    #vanta-bg canvas { opacity: 0.16; }
 
     /* Reading progress bar */
     #progress {
@@ -117,7 +125,13 @@
       color: var(--ac);
       border-bottom-color: var(--ac);
     }
-    nav .brand { font-weight: 700; border-bottom: none; }
+    nav .brand {
+      font-weight: 700;
+      border-bottom: none;
+      padding-right: 1.2rem;
+      margin-right: 0.1rem;
+      border-right: 1px solid var(--al);
+    }
     .theme-btn {
       background: var(--card);
       color: var(--fg);
@@ -136,12 +150,13 @@
       margin: auto;
       padding: 0.9rem 1.25rem;
     }
+    main, footer { position: relative; z-index: 1; }
     section { padding-top: 3.5rem; padding-bottom: 1.25rem; }
 
     /* Side-by-side hero grid with no empty side gap */
     .hero {
       display: grid;
-      grid-template-columns: minmax(0, 1.65fr) minmax(11.5rem, 14rem);
+      grid-template-columns: minmax(0, 1.65fr) minmax(11.5rem, 16rem);
       gap: 2rem 2.5rem;
       align-items: center;
       position: relative;
@@ -151,9 +166,33 @@
     }
     .hero-copy { min-width: 0; }
     .hero-media { display: flex; justify-content: center; }
+    .hero-eyebrow {
+      margin: 0 0 0.8rem;
+      color: var(--ac);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+    .hero h1 { font-size: clamp(2.8rem, 5.2vw, 4.4rem); }
+    .hero-headline {
+      max-width: 38rem;
+      margin: 0.85rem 0 1rem;
+      font-size: clamp(1.55rem, 3vw, 2.2rem);
+      line-height: 1.2;
+    }
+    .hero-description {
+      max-width: 39rem;
+      color: var(--mu);
+      font-size: 1.12rem;
+    }
+    section:not(.hero) > h2 {
+      padding-bottom: 0.55rem;
+      border-bottom: 1px solid var(--al);
+    }
     .photo {
-      width: 14rem;
-      height: 14rem;
+      width: 16rem;
+      height: 16rem;
       border-radius: 50%;
       background: var(--al);
       display: grid;
@@ -273,7 +312,7 @@
         padding-bottom: 2rem;
       }
       .hero-media { order: -1; }
-      .photo { width: 10.5rem; height: 10.5rem; font-size: 2.75rem; }
+      .photo { width: 12rem; height: 12rem; font-size: 2.75rem; }
     }
 
     @media (max-width: 520px) {
@@ -294,12 +333,10 @@
     .filters select,.filters input,.filters button{font:inherit;padding:.35rem .6rem;border:1px solid var(--al);border-radius:6px;background:var(--card);color:var(--fg)}
     .filters button[aria-pressed="true"]{background:var(--ac);color:var(--bg)}
     .tag{font-size:.85rem;margin-right:.6rem}
-    .flow{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0}
-    .flow li{border:1px solid var(--ac);border-radius:6px;padding:.3rem .7rem;margin:0}
-    .flow li:not(:last-child)::after{content:" →";color:var(--ac)}
   </style>
 </head>
 <body>
+  <div id="vanta-bg" aria-hidden="true"></div>
   <div id="progress" aria-hidden="true"></div>
 
   <nav aria-label="Primary navigation">
@@ -322,12 +359,10 @@
   <main>
     <section class="hero" id="top">
       <div class="hero-copy">
-        <h1 style="font-size: clamp(2rem, 4.2vw, 3.3rem); line-height: 1.15;">Namaste <span role="img" aria-label="Namaste">&#128591;</span>, I'm<br>Mahendra Gaur.</h1>
-        <h3>Computational biologist: genomics, multi-omics and drug discovery</h3>
-        <p>I study drug-resistant pathogens and search for new uses of existing drugs, using genome analysis, molecular docking, molecular dynamics and quantum chemistry.</p>
-        <a class="btn fill" href="mailto:mahendra.gbu@gmail.com">Email me</a>
-        <a class="btn" href="Mahendra_Gaur_CV.pdf" download>Download CV</a>
-        <button type="button" class="btn" id="copy-email" style="background:none;color:var(--ac);font:inherit;font-weight:600;cursor:pointer">Copy email</button>
+        <p class="hero-eyebrow">Computational biologist · Bhubaneswar, India</p>
+        <h1>Mahendra Gaur</h1>
+        <h2 class="hero-headline">Genomics and molecular modeling for drug-resistant infections.</h2>
+        <p class="hero-description">I combine microbial genomics, docking, molecular dynamics and quantum chemistry to investigate antimicrobial resistance and assess therapeutic candidates.</p>
       </div>
       <div class="hero-media">
         <div class="photo">MG<img src="photo.jpg" alt="Mahendra Gaur" onerror="this.remove()"></div>
@@ -347,23 +382,6 @@
       <h3>Beyond the laboratory</h3>
       <p>Outside research, I enjoy reading classical Indian literature and regional history, building small open-source utilities for lab workflows, sharing concise science and history threads on X, and taking a quiet tea break away from the workstation.</p>
 
-      <h3>How an analysis proceeds</h3>
-      <ol class="flow"><li>Question</li><li>Genome or structure data</li><li>Quality control</li><li>Annotation or docking</li><li>Molecular dynamics or comparison</li><li>Validation and report</li></ol>
-
-      <div class="grid">
-        <div class="card">
-          <h3>Drug discovery</h3>
-          <p>Virtual screening, docking, GROMACS, MM/PBSA, ORCA DFT, network pharmacology, ADMET.</p>
-        </div>
-        <div class="card">
-          <h3>Genomics</h3>
-          <p>Illumina and Nanopore data, assembly, variant calling, pangenomics, metagenomics, RNA-Seq, BEAST.</p>
-        </div>
-        <div class="card">
-          <h3>Computing</h3>
-          <p>Linux, HPC, AI-assisted Python, R and Bash workflows with systematic output validation.</p>
-        </div>
-      </div>
     </section>
 
     <section id="experience" class="reveal">
@@ -584,6 +602,8 @@
   <footer class="mu">© 2026 Mahendra Gaur, Bhubaneswar</footer>
   <button id="to-top" type="button" aria-label="Back to top">↑</button>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r121/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.net.min.js"></script>
   <script>
     // Open external http(s) links in a new tab safely
     function secureExternalLinks(root = document) {
@@ -598,6 +618,7 @@
 
     // Theme toggle with localStorage persistence
     const themeBtn = document.getElementById('theme-toggle');
+    let vantaEffect = null;
     let savedTheme = null; try { savedTheme = localStorage.getItem('theme'); } catch (e) {}
     if (savedTheme === 'light' || savedTheme === 'dark') {
       document.documentElement.setAttribute('data-theme', savedTheme);
@@ -608,6 +629,15 @@
       const isDark = current ? current === 'dark' : prefersDark;
       themeBtn.textContent = isDark ? 'Light' : 'Dark';
     }
+    function updateVantaTheme() {
+      if (!vantaEffect) return;
+      const theme = document.documentElement.getAttribute('data-theme');
+      const isDark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      vantaEffect.setOptions({
+        color: isDark ? 0xff3f81 : 0x0b6e75,
+        backgroundColor: isDark ? 0x23153c : 0xf7f9fb
+      });
+    }
     syncThemeLabel();
     themeBtn.addEventListener('click', () => {
       const current = document.documentElement.getAttribute('data-theme');
@@ -617,6 +647,7 @@
       document.documentElement.setAttribute('data-theme', next);
       try { localStorage.setItem('theme', next); } catch (e) {}
       syncThemeLabel();
+      updateVantaTheme();
     });
 
     // Reading progress bar & back-to-top button
@@ -658,53 +689,26 @@
       reveals.forEach(el => revealObserver.observe(el));
     }
 
-    // Subtle molecular network canvas in hero
-    (() => {
-      const c = document.createElement('canvas');
-      const x = c.getContext('2d');
-      c.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:-1;opacity:.18;pointer-events:none';
-      document.body.prepend(c);
-      let pts = [];
-      function size() {
-        c.width = c.clientWidth;
-        c.height = c.clientHeight;
-        pts = Array.from({ length: Math.min(65, Math.floor(c.width / 15)) }, () => ({
-          x: Math.random() * c.width,
-          y: Math.random() * c.height,
-          u: Math.random() * 0.35 - 0.175,
-          v: Math.random() * 0.35 - 0.175
-        }));
-      }
-      function draw() {
-        x.clearRect(0, 0, c.width, c.height);
-        const col = getComputedStyle(document.documentElement).getPropertyValue('--ac').trim();
-        x.fillStyle = x.strokeStyle = col;
-        pts.forEach((p, i) => {
-          if (!prefersReduced) {
-            p.x += p.u;
-            p.y += p.v;
-            if (p.x < 0 || p.x > c.width) p.u *= -1;
-            if (p.y < 0 || p.y > c.height) p.v *= -1;
-          }
-          x.beginPath();
-          x.arc(p.x, p.y, 2.3, 0, Math.PI * 2);
-          x.fill();
-          for (let j = i + 1; j < pts.length; j++) {
-            const q = pts[j];
-            if (Math.hypot(p.x - q.x, p.y - q.y) < 110) {
-              x.beginPath();
-              x.moveTo(p.x, p.y);
-              x.lineTo(q.x, q.y);
-              x.stroke();
-            }
-          }
-        });
-        if (!prefersReduced) requestAnimationFrame(draw);
-      }
-      addEventListener('resize', () => { size(); if (prefersReduced) draw(); });
-      size();
-      draw();
-    })();
+    if (!prefersReduced && window.VANTA?.NET) {
+      const theme = document.documentElement.getAttribute('data-theme');
+      const isDark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      vantaEffect = window.VANTA.NET({
+        el: '#vanta-bg',
+        mouseControls: true,
+        touchControls: true,
+        gyroControls: false,
+        minHeight: 200.00,
+        minWidth: 200.00,
+        scale: 1.00,
+        scaleMobile: 1.00,
+        color: isDark ? 0xff3f81 : 0x0b6e75,
+        backgroundColor: isDark ? 0x23153c : 0xf7f9fb,
+        points: 10,
+        maxDistance: 20,
+        spacing: 15,
+        showDots: true
+      });
+    }
   </script>
   <script>
     // Scroll to sections without leaving #hash in the address bar

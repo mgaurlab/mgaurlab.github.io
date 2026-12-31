@@ -27,7 +27,7 @@
       const draw = () => {
         const list = publications.filter(p => (!year.value || p.year == year.value) && (!topic.value || p.tags.includes(topic.value)) &&
           (p.title + p.authors).toLowerCase().includes(q.value.toLowerCase()));
-        $('pub-list').replaceChildren(...list.map(pubItem));
+        $('pub-list').replaceChildren(...(list.length ? list.map(pubItem) : [el('li', 'No publications match these filters.') ]));
         $('f-count').textContent = `${list.length} of ${publications.length} shown`;
         const u = new URL(location);
         [['year', year], ['topic', topic], ['q', q]].forEach(([k, e]) => e.value ? u.searchParams.set(k, e.value) : u.searchParams.delete(k));
@@ -52,6 +52,7 @@
       if (b.length) $('results').append(el('h2', 'Blog posts'), ...b.map(repoCard));
       if (r.length) $('results').append(el('h2', 'Projects'), ...r.map(repoCard));
       if (p.length) { const ul = el('ul'); ul.append(...p.map(pubItem)); $('results').append(el('h2', 'Articles'), ul); }
+      if (tag && !b.length && !r.length && !p.length) $('results').append(el('p', `No content found for “${tag}”.`));
     }
   }).catch(() => { if ($('results')) $('results').textContent = 'The list could not be loaded.'; });
 })();
